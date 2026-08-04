@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Мини-сайт</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue-router/4.3.0/vue-router.global.prod.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f6f7f9;
+    color: #1f2430;
+  }
+  header {
+    background: #1f2430;
+    padding: 0 24px;
+  }
+  nav {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    gap: 24px;
+    height: 56px;
+    align-items: center;
+  }
+  nav a {
+    color: #cfd3da;
+    text-decoration: none;
+    font-size: 15px;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+  }
+  nav a.router-link-exact-active {
+    color: #fff;
+    border-bottom-color: #4c8bf5;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    min-height: calc(100vh - 56px - 60px);
+  }
+  h1 { font-size: 28px; margin-bottom: 12px; }
+  p { line-height: 1.6; color: #454c59; }
+  .card {
+    background: #fff;
+    border: 1px solid #e4e6eb;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+  .user-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .user-card {
+    background: #fff;
+    border: 1px solid #e4e6eb;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    text-decoration: none;
+    color: #1f2430;
+    transition: box-shadow .15s;
+  }
+  .user-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #4c8bf5;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin: 0 auto 10px;
+  }
+  .back-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #4c8bf5;
+    text-decoration: none;
+  }
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #9aa0ac;
+    font-size: 13px;
+  }
+  .not-found {
+    text-align: center;
+    padding: 60px 0;
+  }
+  .not-found .code {
+    font-size: 80px;
+    font-weight: 700;
+    color: #d7dae0;
+    margin: 0;
+  }
+
+  /* --- Полноэкранная 404-страница --- */
+  .nf-page {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #0a0b0f;
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .nf-bg {
+    position: absolute;
+    inset: -30%;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.05) 0deg 0.6deg, transparent 0.6deg 5deg);
+    animation: nf-rotate 60s linear infinite;
+    mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 70%);
+    pointer-events: none;
+  }
+  @keyframes nf-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .nf-logo {
+    position: relative;
+    z-index: 1;
+    padding: 28px 40px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+  .nf-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .nf-code {
+    font-size: 96px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0;
+    line-height: 1;
+  }
+  .nf-subtitle {
+    font-size: 18px;
+    color: #d0d2d8;
+    margin: 16px 0 28px;
+  }
+  .nf-search {
+    display: flex;
+    align-items: center;
+    width: 340px;
+    max-width: 90vw;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.03);
+  }
+  .nf-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .nf-search input::placeholder { color: #7d818c; }
+  .nf-search button {
+    background: transparent;
+    border: none;
+    color: #d0d2d8;
+    padding: 0 14px;
+    height: 100%;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .nf-home {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #b7bac2;
+  }
+  .nf-home a { color: #fff; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const { createApp, h } = Vue;
+const { createRouter, createWebHashHistory, RouterLink, RouterView } = VueRouter;
+
+// --- Мок-данные пользователей ---
+const users = [
+  { id: "1", name: "Анна Смирнова", role: "Frontend Developer", bio: "Пишет интерфейсы на Vue уже 4 года." },
+  { id: "2", name: "Игорь Петров", role: "Copywriter", bio: "Специализируется на текстах для лендингов и email-рассылок." },
+  { id: "3", name: "Мария Кузнецова", role: "UX/UI Designer", bio: "Делает прототипы и дизайн-системы для стартапов." },
+];
+
+// --- Компоненты страниц ---
+const Home = {
+  template: `
+    <h1>Главная</h1>
+    <div class="card">
+      <router-link to="/users">Список пользователей</router-link><br>
+      <router-link to="/this-page-does-not-exist">Проверить страницу 404</router-link>
+    </div>
+  `
+};
+
+const About = {
+  template: `
+    <h1>О проекте</h1>
+  `
+};
+
+const Contacts = {
+  template: `
+    <h1>Контакты</h1>
+    <div class="card">
+      <p>Email: <a href="mailto:hello@example.com">hello@example.com</a></p>
+      <p>Telegram: <a href="https://t.me/example" target="_blank" rel="noopener">@example</a></p>
+    </div>
+  `
+};
+
+const UsersList = {
+  template: `
+    <h1>Пользователи</h1>
+    <div class="user-grid">
+      <router-link v-for="u in users" :key="u.id" :to="'/users/' + u.id" class="user-card">
+        <div class="avatar">{{ u.name.charAt(0) }}</div>
+        <div><strong>{{ u.name }}</strong></div>
+        <div style="color:#8a8f99;font-size:13px">{{ u.role }}</div>
+      </router-link>
+    </div>
+  `,
+  data() { return { users }; }
+};
+
+const UserProfile = {
+  template: `
+    <div v-if="user">
+      <h1>{{ user.name }}</h1>
+      <div class="card">
+        <p><strong>Роль:</strong> {{ user.role }}</p>
+        <p>{{ user.bio }}</p>
+        <p style="color:#9aa0ac;font-size:13px">ID профиля: {{ user.id }}</p>
+      </div>
+    </div>
+    <div v-else class="not-found">
+      <p class="code">404</p>
+      <p>Пользователь с id "{{ $route.params.id }}" не найден.</p>
+    </div>
+    <router-link to="/users" class="back-link">← Ко всем пользователям</router-link>
+  `,
+  computed: {
+    user() {
+      return users.find(u => u.id === this.$route.params.id);
+    }
+  }
+};
+
+const NotFound = {
+  data() { return { q: "" }; },
+  methods: {
+    onSearch() {
+      const map = { home: "/", about: "/about", contacts: "/contacts", users: "/users" };
+      const key = this.q.trim().toLowerCase();
+      if (map[key]) this.$router.push(map[key]);
+    }
+  },
+  template: `
+    <div class="nf-page">
+      <div class="nf-bg"></div>
+      <div class="nf-logo">Your Logo</div>
+      <div class="nf-content">
+        <p class="nf-code">404</p>
+        <p class="nf-subtitle">Sorry, we were unable to find that page</p>
+        <form class="nf-search" @submit.prevent="onSearch">
+          <input v-model="q" type="text" placeholder="Search" />
+          <button type="submit" aria-label="Search">🔍</button>
+        </form>
+        <p class="nf-home">Start from <router-link to="/">home page</router-link></p>
+      </div>
+    </div>
+  `
+};
+
+// --- Роутинг ---
+const routes = [
+  { path: "/", component: Home },
+  { path: "/about", component: About },
+  { path: "/contacts", component: Contacts },
+  { path: "/users", component: UsersList },
+  { path: "/users/:id", component: UserProfile },
+  { path: "/:pathMatch(.*)*", component: NotFound },
+];
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes,
+});
+
+// --- Корневой компонент ---
+const App = {
+  template: `
+    <header>
+      <nav>
+        <router-link to="/">Home</router-link>
+        <router-link to="/about">About</router-link>
+        <router-link to="/contacts">Contacts</router-link>
+        <router-link to="/users">Users</router-link>
+      </nav>
+    </header>
+    <main>
+      <router-view></router-view>
+    </main>
+    <footer>Мини-сайт · Vue 3 + Vue Router</footer>
+  `
+};
+
+createApp(App).use(router).mount("#app");
+</script>
+</body>
+</html>
